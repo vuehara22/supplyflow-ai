@@ -1,0 +1,26 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8006:8006"
+    environment:
+      SUPPLYFLOW_DB_PATH: /data/supplyflow.db
+      SUPPLYFLOW_APPROVAL_THRESHOLD: ${SUPPLYFLOW_APPROVAL_THRESHOLD:-5000}
+    volumes:
+      - supplyflow-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8006/health', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      API_INTERNAL_URL: http://api:8006
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  supplyflow-data:
