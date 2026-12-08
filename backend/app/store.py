@@ -5,9 +5,13 @@ from pathlib import Path
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, String, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
-database = Path(os.getenv("SUPPLYFLOW_DB_PATH", "data/supplyflow.db"))
-url = os.getenv("DATABASE_URL") or f"sqlite:///{database}"
-if not os.getenv("DATABASE_URL"):
+default_db = "/tmp/supplyflow.db" if os.getenv("VERCEL") == "1" else "data/supplyflow.db"
+database = Path(os.getenv("SUPPLYFLOW_DB_PATH", default_db))
+database_url = os.getenv("DATABASE_URL")
+if database_url and database_url.startswith(("postgres://", "postgresql://")):
+    database_url = "postgresql+psycopg://" + database_url.split("://", 1)[1]
+url = database_url or f"sqlite:///{database}"
+if database_url is None:
     database.parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(url, pool_pre_ping=True)

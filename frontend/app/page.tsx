@@ -10,7 +10,7 @@ const capabilities = [
 ];
 
 export default function Home() {
-  const source = process.env.NEXT_PUBLIC_SOURCE_URL;
+  const source = process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/vuehara22/supplyflow-ai";
   return (
     <div className="marketing">
       <header className="marketing-header">

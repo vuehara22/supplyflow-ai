@@ -41,3 +41,14 @@ Build the Python container locally before releasing it to a selected platform.
 docker build -t supplyflow-ai-api ./backend
 docker run --rm -p 127.0.0.1:8006:8006 -v supplyflow-data:/data supplyflow-ai-api
 ```
+
+## Vercel Services demo
+
+Link a Vercel project with its Root Directory set to the repository root. The root configuration deploys Next.js and FastAPI as separate services under the same project. A private service binding supplies the deployment-specific API URL to Next.js. Browser traffic keeps using the same-origin proxy.
+
+The default Vercel demo stores synthetic workflow state in the backend instance's temporary SQLite file. A cold instance or another backend instance can lose previously displayed runs and approvals. Run the scenario again if a draft is unavailable. Set a pooled PostgreSQL DATABASE_URL for shared storage across instances. Use an independently scoped database for previews and verify schema setup before relying on durable approvals.
+
+```bash
+vercel link
+vercel deploy --prod
+```
